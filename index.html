@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>图书预约系统</title>
+
+    <style>
+
+        body{
+            font-family:Arial;
+            background:#f2f2f2;
+            padding:20px;
+        }
+
+        .box{
+            width:400px;
+            background:white;
+            margin:auto;
+            margin-top:30px;
+            padding:20px;
+            border-radius:10px;
+        }
+
+        input,button{
+            width:100%;
+            padding:10px;
+            margin-top:10px;
+        }
+
+        .book{
+            border:1px solid #ccc;
+            padding:10px;
+            margin-top:10px;
+            border-radius:5px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="box" id="loginBox">
+
+    <h2>图书预约系统</h2>
+
+    <input type="text" id="username" placeholder="用户名">
+
+    <input type="password" id="password" placeholder="密码">
+
+    <button onclick="login()">登录</button>
+
+</div>
+
+<div class="box" id="systemBox" style="display:none;">
+
+    <h2 id="welcome"></h2>
+
+    <div id="adminPanel" style="display:none;">
+
+        <h3>管理员功能</h3>
+
+        <input type="text" id="bookName" placeholder="输入书名">
+
+        <button onclick="addBook()">添加书籍</button>
+
+    </div>
+
+    <h3>图书列表</h3>
+
+    <div id="bookList"></div>
+
+</div>
+
+<script>
+
+let books = JSON.parse(localStorage.getItem("books")) || [
+
+    {name:"Python基础"},
+    {name:"数据结构"},
+    {name:"Flask开发"}
+
+];
+
+function saveBooks(){
+
+    localStorage.setItem("books",JSON.stringify(books));
+
+}
+
+function login(){
+
+    let user=document.getElementById("username").value;
+
+    let pass=document.getElementById("password").value;
+
+    if(user==="admin" && pass==="admin123"){
+
+        document.getElementById("loginBox").style.display="none";
+
+        document.getElementById("systemBox").style.display="block";
+
+        document.getElementById("welcome").innerHTML="管理员后台";
+
+        document.getElementById("adminPanel").style.display="block";
+
+        showBooks(true);
+
+    }
+
+    else if(user==="user" && pass==="123456"){
+
+        document.getElementById("loginBox").style.display="none";
+
+        document.getElementById("systemBox").style.display="block";
+
+        document.getElementById("welcome").innerHTML="用户页面";
+
+        showBooks(false);
+
+    }
+
+    else{
+
+        alert("账号或密码错误");
+
+    }
+
+}
+
+function showBooks(isAdmin){
+
+    let html="";
+
+    books.forEach((book,index)=>{
+
+        html += `
+        <div class="book">
+
+            <h4>${book.name}</h4>
+
+            <button onclick="reserveBook('${book.name}')">预约</button>
+
+            ${isAdmin ? `<button onclick="deleteBook(${index})">删除</button>` : ""}
+
+        </div>
+        `;
+
+    });
+
+    document.getElementById("bookList").innerHTML=html;
+
+}
+
+function reserveBook(name){
+
+    let reservations = JSON.parse(localStorage.getItem("reservations")) || [];
+
+    reservations.push({
+
+        book:name,
+        time:new Date().toLocaleString()
+
+    });
+
+    localStorage.setItem("reservations",JSON.stringify(reservations));
+
+    alert("预约成功");
+
+}
+
+function addBook(){
+
+    let name=document.getElementById("bookName").value;
+
+    books.push({name:name});
+
+    saveBooks();
+
+    showBooks(true);
+
+}
+
+function deleteBook(index){
+
+    books.splice(index,1);
+
+    saveBooks();
+
+    showBooks(true);
+
+}
+
+</script>
+
+</body>
+</html>
